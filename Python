@@ -1,0 +1,69 @@
+ import matplotlib.pyplot as plt
+import pandas as pd
+import seaborn as sns
+
+# 1. Excel dosyasını oku
+excel_path = "Supply_Chain_KPI_Analytics_Dashboard.xlsx"
+df_shipment = pd.read_excel(excel_path, sheet_name="Shipment Data")
+
+# 2. Araç sınıfına göre özetle ve karbon emisyonuna göre büyükten küçüğe sırala
+summary_df = (
+    df_shipment.groupby("Vehicle Class")
+    .agg(
+        Total_Shipments=("Shipment ID", "count"),
+        Total_Carbon_kg=("Carbon Emission (kg CO2e)", "sum"),
+        Total_Cost_USD=("Transport Cost (USD)", "sum"),
+        OTD_Rate=("On-Time Status", lambda x: (x.sum() / len(x)) * 100),
+    )
+    .reset_index()
+    .sort_values(by="Total_Carbon_kg", ascending=False)
+)
+
+print("--- Vehicle Class Performance Summary ---")
+print(summary_df)
+
+# 3. Power BI'daki grafiğin aynısını Python ile çizdirme
+plt.figure(figsize=(8, 5))
+sns.set_theme(style="whitegrid")
+
+# Karbon emisyonlarını milyon cinsinden (M) göstermek için ölçekleyelim
+summary_df["Carbon_Emission_M"] = summary_df["Total_Carbon_kg"] / 1_000_000
+
+ax = sns.barplot(
+    x="Vehicle Class",
+    y="Carbon_Emission_M",
+    data=summary_df,
+    hue="Vehicle Class",
+    palette="Blues_r",
+    legend=False,
+)
+
+plt.title(
+    "Vehicle Class ölçütüne göre Toplam Carbon Emission (kg CO2e)", fontsize=12
+)
+plt.xlabel("Vehicle Class", fontsize=10)
+plt.ylabel("Toplam Carbon Emission (M kg CO2e)", fontsize=10)
+
+# Değerleri barların üzerine yazdıralım
+for p in ax.patches:
+    height = p.get_height()
+    ax.annotate(
+        f"{height:.2f} M",
+        (p.get_x() + p.get_width() / 2.0, height),
+        ha="center",
+        va="bottom",
+        fontsize=10,
+        color="black",
+        xytext=(0, 3),
+        textcoords="offset points",
+    )
+
+plt.tight_layout()
+plt.show()
+
+
+--- Vehicle Class Performance Summary ---
+  Vehicle Class  Total_Shipments  Total_Carbon_kg  Total_Cost_USD   OTD_Rate
+0       VEH-DSL              258       1104218.30      1325061.94  91.860465
+2       VEH-HYB              141        305345.66       966928.02  92.198582
+1        VEH-EV              101         92363.82       831273.94  92.079208
