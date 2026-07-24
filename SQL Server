@@ -1,0 +1,25 @@
+INSERT INTO Shippings_Green (Shipment_ID, Vehicle_Class, Distance_km, Weight_Ton, Carbon_Emission_kg, Transport_Cost_USD, On_Time_Status)
+VALUES 
+('SHP-2026-0001', 'VEH-EV', 770.86, 35.87, 1382.54, 12442.84, 1),
+('SHP-2026-0002', 'VEH-DSL', 372.38, 18.77, 1747.39, 2096.87, 1),
+('SHP-2026-0003', 'VEH-HYB', 540.20, 22.10, 1100.40, 4500.00, 0),
+('SHP-2026-0004', 'VEH-EV', 210.50, 15.00, 157.87, 1800.00, 1),
+('SHP-2026-0005', 'VEH-DSL', 950.10, 30.50, 7250.80, 8900.00, 1);
+SELECT 
+    Vehicle_Class,
+    COUNT(Shipment_ID) AS Total_Shipments,
+    ROUND(SUM(Distance_km), 2) AS Total_Distance_Km,
+    ROUND(SUM(Carbon_Emission_kg), 2) AS Total_Carbon_kg,
+    ROUND(SUM(Transport_Cost_USD), 2) AS Total_Cost_USD,
+    ROUND(AVG(On_Time_Status) * 100, 2) AS OTD_Percentage
+FROM 
+    Shippings_Green
+GROUP BY 
+    Vehicle_Class
+ORDER BY 
+    Total_Carbon_kg ASC;
+| Vehicle_Class | Total_Shipments | Total_Distance_Km | Total_Carbon_kg | Total_Cost_USD | OTD_Percentage |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| VEH-HYB | 2 | 1080.4 | 2200.8 | 9000 | 0 |
+| VEH-EV | 4 | 1962.72 | 3080.82 | 28485.68 | 100 |
+| VEH-DSL | 4 | 2644.96 | 17996.38 | 21993.74 | 100 |
